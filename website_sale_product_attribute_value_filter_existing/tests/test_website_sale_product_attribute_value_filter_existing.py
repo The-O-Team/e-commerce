@@ -161,9 +161,12 @@ class WebsiteSaleHttpCase(HttpCase):
             ]
         return attribute
 
-    def _rendered_values(self, attribute, url="/shop"):
-        """Return the IDs of `attribute` values offered in the filter panel at `url`."""
-        page = html.fromstring(self.url_open(url).content)
+    def _rendered_values(self, attribute, url="/shop", content=None):
+        """Return the IDs of `attribute` values offered in the filter panel at `url`.
+
+        Or in the given `content`, the html of the shop page.
+        """
+        page = html.fromstring(content or self.url_open(url).content)
         # Values render as checkbox inputs, or as options for select attributes.
         # Stay on the attribute inputs: the same form also holds the tag and
         # price filters, and the range attributes of 20.0.
@@ -251,6 +254,18 @@ class WebsiteSaleHttpCase(HttpCase):
                     {attribute.value_ids[0].id},
                     "The value of the product filtered out should be gone",
                 )
+
+    def test_shop_reload_narrows_the_other_attributes(self):
+        """The shop filters reload the page through `/shop/reload` since 20.0."""
+        slug = self.env["ir.http"]._slug
+        result = self.make_jsonrpc_request(
+            "/shop/reload",
+            {slug(self.product_attribute): slug(self.product_attribute_value_green)},
+        )
+        self.assertEqual(
+            self._rendered_values(self.attribute_radio, content=result["html"]),
+            {self.attribute_radio.value_ids[0].id},
+        )
 
     def test_attribute_section_is_hidden_when_no_value_is_left(self):
         """An attribute left without any usable value is not rendered at all.
