@@ -80,7 +80,8 @@
                         disabled="disabled"
                     >
                         <span>Confirm <span
-                            class="fa fa-angle-right ms-2 fw-light"
+                            class="oi ms-2 fw-light"
+                            data-icon="keyboard_arrow_right"
                         /></span>
                     </button>
                 </form>
